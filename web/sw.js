@@ -2,7 +2,7 @@
 // Rules:
 //   - Bump CACHE on EVERY web change ('glow-vN').
 //   - List EVERY file the app needs offline in ASSETS.
-const CACHE = 'glow-v5';
+const CACHE = 'glow-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './data-meals.js',
   './data-vision.js',
   './data-quotes.js',
+  './data-motiv.js',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
@@ -20,6 +21,15 @@ const ASSETS = [
   './icon-maskable-512.png',
   './apple-touch-icon.png',
   './og.png',
+  './motiv/01-glow-up.jpg',
+  './motiv/02-disciplina.jpg',
+  './motiv/03-voda.jpg',
+  './motiv/04-jedlo.jpg',
+  './motiv/05-konzistencia.jpg',
+  './motiv/06-silnejsia.jpg',
+  './motiv/07-oddych.jpg',
+  './motiv/08-dnes-pre-seba.jpg',
+  './motiv/09-that-girl-era.jpg',
   './fonts/fraunces-normal-latin.woff2',
   './fonts/fraunces-normal-latin-ext.woff2',
   './fonts/fraunces-italic-latin.woff2',

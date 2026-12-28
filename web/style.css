@@ -579,6 +579,28 @@ img { max-width: 100%; }
 .letter-card { background: linear-gradient(140deg, var(--card) 60%, var(--peach-soft) 160%); }
 .letter-card .textarea { margin-top: 10px; background: var(--bg); }
 
+/* ---------- Motivácia ---------- */
+.motiv-daily { display: flex; align-items: center; gap: 16px; background: linear-gradient(140deg, var(--card) 55%, var(--lav-soft) 165%); }
+.motiv-daily-img { flex: 0 0 108px; width: 108px; aspect-ratio: 4 / 5; padding: 0; border: none; background: var(--bg); border-radius: 16px; overflow: hidden; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform .18s ease; align-self: center; }
+.motiv-daily-img:hover { transform: translateY(-2px) rotate(-1deg); }
+.motiv-daily-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.motiv-daily-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.motiv-daily-text .eyebrow { margin-bottom: 2px; }
+.motiv-daily-text .card-title { font-size: 21px; line-height: 1.16; }
+.motiv-daily-text .btn-row { margin-top: 6px; }
+.motiv-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.motiv-item { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 8px 8px 9px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.motiv-item:nth-child(3n+1) { transform: rotate(-.5deg); }
+.motiv-item:nth-child(3n+2) { transform: rotate(.6deg); }
+.motiv-open { display: block; width: 100%; padding: 0; border: none; background: var(--bg); border-radius: 12px; overflow: hidden; cursor: pointer; aspect-ratio: 4 / 5; }
+.motiv-open img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .45s ease; }
+.motiv-open:hover img { transform: scale(1.035); }
+.motiv-item figcaption { font-family: var(--serif); font-size: 13.5px; font-weight: 500; line-height: 1.25; color: var(--ink-2); padding: 4px 4px 2px; text-align: left; }
+.motiv-view { background: var(--bg); border-radius: 18px; overflow: hidden; display: grid; place-items: center; max-height: 62vh; margin-bottom: 12px; }
+.motiv-view img { max-width: 100%; max-height: 62vh; display: block; object-fit: contain; }
+.motiv-cap { font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: 1.2; text-align: center; margin-bottom: 2px; }
+.motiv-actions { justify-content: space-between; }
+
 /* ---------- Záloha & nastavenia ---------- */
 .backup-card p, .privacy-card p { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
 .sep { border: none; border-top: 1px dashed var(--line); margin: 16px 0; }
@@ -675,6 +697,8 @@ body.modal-open { overflow: hidden; }
   .prep-grid { grid-template-columns: 1fr 1fr; }
   .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .motiv-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .motiv-daily-img { flex-basis: 150px; width: 150px; }
   .goal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vision-masonry { columns: 3; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

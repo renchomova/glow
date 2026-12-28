@@ -570,6 +570,7 @@ function closeModal() {
   const m = $('#modal'); if (m) m.remove();
   document.body.classList.remove('modal-open');
   pendingConfirm = null;
+  ui.motivOpen = null;
 }
 function confirmDialog(o) {
   pendingConfirm = o.onOk || null;
@@ -630,10 +631,67 @@ function quoteCard() {
 }
 
 /* ============================================================
+   Motivácia (denná kartička + galéria + lightbox)
+   ============================================================ */
+function motivList() { return (D.motiv && D.motiv.length) ? D.motiv : []; }
+
+function motivDailyIndex() {
+  const n = motivList().length || 1;
+  const k = todayKey();
+  const days = Math.floor((Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, Number(k.slice(8, 10))) - Date.UTC(2027, 0, 1)) / 86400000);
+  return (((days + 3 + (ui.motivShift || 0)) % n) + n) % n;
+}
+
+function motivDailyCard() {
+  const list = motivList(); if (!list.length) return '';
+  const idx = motivDailyIndex(); const m = list[idx];
+  return `<article class="card motiv-daily">
+    <button type="button" class="motiv-daily-img" data-act="motiv-open" data-i="${idx}" aria-label="Zobraziť motivačnú kartičku: ${esc(m.title)}"><img src="${esc(m.src)}" alt="${esc(m.alt || m.title)}"></button>
+    <div class="motiv-daily-text">
+      <p class="eyebrow">Denná motivácia</p>
+      <h3 class="card-title">${esc(m.title)}</h3>
+      <p class="hint">${esc(m.sub || '')}</p>
+      <div class="btn-row">
+        <button type="button" class="btn primary small" data-act="motiv-open" data-i="${idx}">Zobraziť</button>
+        <button type="button" class="btn soft small" data-act="motiv-next">Ďalšia</button>
+        <a class="link small" href="#/vision">Galéria ${icon('arrow', 'ic-xs')}</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+function motivGallery() {
+  const list = motivList(); if (!list.length) return '';
+  return `<div class="section-head"><h3 class="card-title">Motivačné obrazky</h3><span class="hint">${list.length} kartičiek · pre teba</span></div>
+    <div class="motiv-gallery">${list.map((m, i) => `<figure class="motiv-item">
+      <button type="button" class="motiv-open" data-act="motiv-open" data-i="${i}" aria-label="Zobraziť motivačnú kartičku: ${esc(m.title)}"><img src="${esc(m.src)}" alt="${esc(m.alt || m.title)}"></button>
+      <figcaption>${esc(m.title)}</figcaption>
+    </figure>`).join('')}</div>`;
+}
+
+function motivModal(i) {
+  const list = motivList(); if (!list.length) return;
+  const n = list.length;
+  const idx = ((Number(i) % n) + n) % n;
+  const m = list[idx];
+  ui.motivOpen = idx;
+  openModal(`<div class="modal-head"><p class="eyebrow" style="margin:0">Motivácia ${idx + 1} / ${n}</p><button type="button" class="icon-btn" data-act="modal-close" aria-label="Zavrieť">${icon('x')}</button></div>
+    <div class="motiv-view"><img src="${esc(m.src)}" alt="${esc(m.alt || m.title)}"></div>
+    <p class="motiv-cap">${esc(m.title)}</p>
+    <p class="modal-text center">${esc(m.sub || '')}</p>
+    <div class="modal-actions motiv-actions">
+      <button type="button" class="btn soft small" data-act="motiv-step" data-i="${idx - 1}">← Predchádzajúca</button>
+      <button type="button" class="btn primary small" data-act="motiv-step" data-i="${idx + 1}">Ďalšia →</button>
+    </div>`);
+}
+
+/* ============================================================
    UI stav + smerovanie
    ============================================================ */
 const ui = {
   quoteShift: 0,
+  motivShift: 0,
+  motivOpen: null,
   planIdx: null,
   meal: 'jedla',
   mealFilter: 'vsetky',
@@ -805,6 +863,7 @@ function viewDnes() {
       </article>
       ${quoteCard()}
     </div>
+    ${motivDailyCard()}
   </section>`;
 }
 
@@ -1361,6 +1420,8 @@ function viewVision() {
       <div class="card-head"><h3 class="card-title">Moje pravidlá</h3><button type="button" class="btn ghost small" data-act="rules-edit">${icon('edit', 'ic-sm')} Upraviť</button></div>
       <ul class="rules-list">${rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>
     </article>
+
+    ${motivGallery()}
 
     <div class="section-head"><h3 class="card-title">Nástenná koláž</h3><label class="btn primary small file-btn">${icon('camera', 'ic-sm')} Pridať obrázok<input type="file" accept="image/*" multiple data-change="photo-input" data-kind="v" hidden></label></div>
     ${gallery}
@@ -1996,6 +2057,9 @@ function onClick(e) {
       });
       break;
     }
+    case 'motiv-open': motivModal(Number(el.dataset.i) || 0); break;
+    case 'motiv-step': motivModal(Number(el.dataset.i) || 0); break;
+    case 'motiv-next': ui.motivShift = (ui.motivShift || 0) + 1; render(); break;
     case 'session-close': {
       const any = sess && sess.done.some(arr => arr.some(Boolean));
       if (!any) { sess = null; clearRest(); location.hash = '#/plan'; break; }
@@ -2258,7 +2322,11 @@ function init() {
   document.addEventListener('submit', onSubmit);
   document.addEventListener('change', onChange);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && $('#modal')) closeModal();
+    if (e.key === 'Escape' && $('#modal')) { closeModal(); return; }
+    if ($('#modal') && ui.motivOpen != null && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      motivModal(ui.motivOpen + (e.key === 'ArrowRight' ? 1 : -1));
+    }
   });
   window.addEventListener('resize', debounce(() => {
     const p = parseHash();

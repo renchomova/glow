@@ -11,12 +11,12 @@ Všetko po slovensky, mobile-first, funguje offline a dá sa nainštalovať na p
 
 | Sekcia | Obsah |
 |---|---|
-| **Dnes** | tréning dňa (spustiť / označiť hotovo), pitný režim (klikacie kvapky), kroky, spánok, nálada, denný checklist prepojený s návykmi, motivačná veta dňa. Pred štartom (do 31. 12. 2026) beží prípravný režim s vstupnou váhou, mierami, fotkou a nákupom. |
+| **Dnes** | tréning dňa (spustiť / označiť hotovo), pitný režim (klikacie kvapky), kroky, spánok, nálada, denný checklist prepojený s návykmi, motivačná veta dňa a denná motivačná kartička (9 plagátov, „Ďalšia“ + zväčšenie). Pred štartom (do 31. 12. 2026) beží prípravný režim s vstupnou váhou, mierami, fotkou a nákupom. |
 | **Plán** | týždenný kalendár (2× sila s trénerom, pilates, 2× chôdza/pás, strečing, oddych), detail dňa so sériami, opakovaniami, ľahšou verziou a tipom; režim tréningu krok za krokom s odpočinkovým časovačom (60 s, +15 s, preskočiť). |
 | **Jedlo** | denné ciele kcal / bielkoviny / voda, 23 jednoduchých jedál s kcal a bielkovinami + zámeny, sprievodca krabičkovou stravou, nákupný zoznam (52 položiek v 6 kategóriách, vlastné položky, kopírovanie), denník kcal/bielkovín a história 7 dní. |
 | **Pokrok** | váha (voliteľná; 7-dňový priemer, graf, cieľová čiara, míľniky −2,5 a −5 kg), miery (pás, boky, stehno, paža, hrudník) s grafmi, fotky (kompresia, galéria, pred/po porovnanie), sila a kondícia (4 testy s rekordmi a grafom), víťazstvá, ktoré váha neukáže. |
 | **Návyky** | 5 prednastavených návykov s týždenným cieľom + vlastné; siete dní v aktuálnom týždni, séria v celých týždňoch, rekord; malé odmeny za aktívne týždne (2/4/8/12/16/24), vlastné odmeny. |
-| **Vision board** | ciele s „prečo“ a dátumom, moje pravidlá, nástenná koláž obrázkov, list pre budúcu seba. |
+| **Vision board** | ciele s „prečo“ a dátumom, moje pravidlá, motivačná galéria 9 plagátov s lightboxom, nástenná koláž vlastných obrázkov, list pre budúcu seba. |
 | **Záloha & nastavenia** | export JSON (vrátane fotiek), export váhy a mier do CSV, import so spätnou kontrolou, pripomienka zálohy, profil a ciele, dni trénera, sledovanie váhy, vymazanie všetkých dát. |
 
 ## Prednastavené údaje
@@ -35,6 +35,7 @@ Všetko po slovensky, mobile-first, funguje offline a dá sa nainštalovať na p
 | `web/data-meals.js` | 23 jedál, 52 položiek nákupu, 6 rád | `meals`, `mealCats`, `mealFilters`, `boxGuide`, `shoppingCats`, `shopping` |
 | `web/data-vision.js` | 5 cieľov, 6 pravidiel | predvolený vision board |
 | `web/data-quotes.js` | 24 viet | motivačné vety dňa |
+| `web/data-motiv.js` | 9 plagátov | `motiv` – denná kartička, galéria a lightbox (obrázky v `web/motiv/`) |
 
 ### Formáty a ako pridať obsah
 
@@ -42,6 +43,7 @@ Všetko po slovensky, mobile-first, funguje offline a dá sa nainštalovať na p
 - **Jedlo**: `{ id, cat, name, kcal, protein, min, tags, desc, swap }`; `cat` je `ranajky|obed|vecera|snack`. kcal a bielkoviny sú orientačné na porciu.
 - **Nákup**: `{ id, cat, name }`; `cat` je `zelenina|bielkoviny|sacharidy|mliecne|tuky|ostatne`.
 - **Cieľ / pravidlo / veta**: jednoduché stringy; ciele `{ title, why, date }`.
+- **Motivačný plagát** v `motiv`: `{ id, src, title, sub, alt }` — `src` je relatívna cesta k obrázku 4:5 (800×1000, JPEG); `alt` je slovný popis pre čítačky. Pridanie: nahraj obrázok do `web/motiv/`, pridaj záznam do `data-motiv.js` a súbor do `ASSETS` v `sw.js`. Denná kartička vyberá plagát podľa dátumu (`deň + 3`) a „Ďalšia“ ho posúva; galéria je vo Vision boarde.
 - Po zmenách dát over syntax a referencie (Node `vm`, `window = ctx`):
 
 ```bash
@@ -68,6 +70,8 @@ glow/
     ├── data-meals.js
     ├── data-vision.js
     ├── data-quotes.js
+    ├── data-motiv.js
+    ├── motiv/                  # 9 motivačných plagátov (800×1000 JPEG)
     ├── sw.js                   # service worker (glow-vN, network-first + offline fallback)
     ├── manifest.webmanifest
     ├── icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
@@ -117,9 +121,10 @@ Stavy: **pred štartom** (dnešný dátum < `startDate`, napr. 28.–31. 12. 202
 - **Pokrok – Fotky:** nahratie viacerých fotiek (kompresia do JPEG, IndexedDB), galéria, popis, zobrazenie, mazanie, porovnanie Pred/po (vyčistenie pri zmazaní fotky), prázdny stav.
 - **Pokrok – Sila / Víťazstvá:** testy (plank, kľuky na kolenách, sed pri stene, 12-min chôdza), rekord, graf, história, mazanie; pridávanie a mazanie víťazstiev.
 - **Návyky:** rozbiehací týždeň (pred 4. 1. 2027) sa nepočíta; 7 dní v týždni, budúce dni disabled; série v celých týždňoch (aj s históriou), aktívne týždne (≥ 3 splnené návyky) odomykajú odmeny; „Užiť si ju“, mazanie, pridanie/úprava/mazanie návyku (týždenný cieľ 1–7).
-- **Vision board:** pridať/upraviť/zmazať cieľ, upraviť pravidlá (po riadkoch), uložiť list, nahrať/zmazať obrázok, popis.
+- **Vision board:** pridať/upraviť/zmazať cieľ, upraviť pravidlá (po riadkoch), uložiť list, nahrať/zmazať obrázok, popis; motivačná galéria (9 dlaždíc, klik → lightbox, šípky v lightboxe).
 - **Záloha:** export JSON (obsahuje `data` aj `photos` data URL), CSV (BOM, `;`), import (potvrdenie, obnoví dáta aj fotky), neplatný súbor → toast bez zmeny, reset všetkých dát (localStorage + IndexedDB), banner a bodka zálohy po 14 dňoch.
-- **Offline/PWA:** `caches.keys()` obsahuje aktuálny `CACHE`, počet requestov = `ASSETS.length` (22 položiek vrátane `./`), reload bez siete vykreslí appku vrátane fontov; `manifest.webmanifest` a ikony 192/512/maskable + `apple-touch-icon` sedia.
+- **Motivácia:** Dnes – denná kartička („Ďalšia“ zmení plagát, „Zobraziť“ otvorí lightbox; `←`/`→` v modáli prepínajú, `Esc` zavrie). Vision board – 9 dlaždíc v galérii, klik otvorí správny index, lightbox sa dá prepínať dopredu/dozadu; všetko aj offline.
+- **Offline/PWA:** `caches.keys()` obsahuje aktuálny `CACHE`, počet requestov = `ASSETS.length` (32 položiek vrátane `./`), reload bez siete vykreslí appku vrátane fontov a motivačných plagátov; `manifest.webmanifest` a ikony 192/512/maskable + `apple-touch-icon` sedia.
 - **Vzhľad:** 390×844 aj 1280×900 bez horizontálneho scrollu, tabbar na mobile (5 položiek, skrytý počas tréningu), sidebar na desktope, čitateľný kontrast v dark mode, `prefers-reduced-motion` vypne animácie/konfety.
 
 ## Známe obmedzenia
@@ -131,4 +136,5 @@ Stavy: **pred štartom** (dnešný dátum < `startDate`, napr. 28.–31. 12. 202
 ## Licencie
 
 - Fonty: Fraunces a DM Sans sú pod SIL Open Font License (texty v `web/fonts/OFL-*.txt`).
+- Fotky v motivačných plagátoch (`web/motiv/`): Pexels, licencia Pexels (bezplatné použitie, bez povinnej atribúcie). Zdrojové fotky boli upravené do plagátov s textami Glow. Pexels ID: 6453423 (naťahovanie), 14623619 (posilňovňa), 6303519 (voda s citrónom), 7992685 (jogurt s ovocím), 6209916 (jesenná prechádzka), 39229571 (káva a deka), 7992681 (zápisník a káva) — `https://www.pexels.com/photo/<ID>/`.
 - Kód a obsah: © renchomova.
