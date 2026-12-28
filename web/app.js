@@ -20,6 +20,7 @@ const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 const fmt1 = n => (Math.round(n * 10) / 10).toLocaleString('sk-SK', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
 const fmtInt = n => Math.round(n).toLocaleString('sk-SK');
+const fmtL = ml => (Math.round(ml / 10) / 100).toLocaleString('sk-SK', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const skPlural = (n, one, few, many) => n === 1 ? one : (n >= 2 && n <= 4 ? few : many);
 const numAttr = v => (v == null || !Number.isFinite(Number(v))) ? '' : String(Number(v));
 
@@ -772,7 +773,7 @@ function viewDnes() {
     <div class="stats-grid">
       <article class="card stat c-water">
         <div class="stat-head"><span class="stat-ico" aria-hidden="true">💧</span><h3 class="stat-title">Pitný režim</h3></div>
-        <p class="big-num">${water > 0 ? fmt1(water / 1000) : '0'} <small>/ ${fmt1(goalMl / 1000)} l</small></p>
+        <p class="big-num">${water > 0 ? fmtL(water) : '0'} <small>/ ${fmtL(goalMl)} l</small></p>
         <div class="drops" role="group" aria-label="Zapisovanie vody">${drops}</div>
         <p class="hint">Klikni na kvapku – zapíšeš ${glassMl} ml. Znovu klikni na plnú a odpočítaš.</p>
       </article>
@@ -916,7 +917,7 @@ function viewJedlo(parts) {
       <div class="target-grid">
         <div class="target"><span class="target-ico" aria-hidden="true">🍽️</span><strong>${fmtInt(kcalG)}</strong><small>kcal / deň</small></div>
         <div class="target"><span class="target-ico" aria-hidden="true">🥚</span><strong>${fmtInt(protG)} g</strong><small>bielkoviny / deň</small></div>
-        <div class="target"><span class="target-ico" aria-hidden="true">💧</span><strong>${fmt1(waterG / 1000)} l</strong><small>vody / deň</small></div>
+        <div class="target"><span class="target-ico" aria-hidden="true">💧</span><strong>${fmtL(waterG)} l</strong><small>vody / deň</small></div>
       </div>
       <p class="hint center">Mierny deficit, nie hladovka. Rozhoduje denný súčet – nie jedno jedlo.</p>
       <details class="note"><summary>Prečo tieto čísla?</summary><div class="note-body">
