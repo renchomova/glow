@@ -2,7 +2,7 @@
 // Rules:
 //   - Bump CACHE on EVERY web change ('glow-vN').
 //   - List EVERY file the app needs offline in ASSETS.
-const CACHE = 'glow-v7';
+const CACHE = 'glow-v8';
 const ASSETS = [
   './',
   './index.html',

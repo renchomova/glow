@@ -662,7 +662,7 @@ function motivDailyCard() {
 
 function motivGallery() {
   const list = motivList(); if (!list.length) return '';
-  return `<div class="section-head"><h3 class="card-title">Motivačné obrazky</h3><span class="hint">${list.length} kartičiek · pre teba</span></div>
+  return `<div class="section-head"><h3 class="card-title">Motivačné obrázky</h3><span class="hint">${list.length} kartičiek · pre teba</span></div>
     <div class="motiv-gallery">${list.map((m, i) => `<figure class="motiv-item">
       <button type="button" class="motiv-open" data-act="motiv-open" data-i="${i}" aria-label="Zobraziť motivačnú kartičku: ${esc(m.title)}"><img src="${esc(m.src)}" alt="${esc(m.alt || m.title)}"></button>
       <figcaption>${esc(m.title)}</figcaption>
