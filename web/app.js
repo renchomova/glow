@@ -870,6 +870,55 @@ function viewDnes() {
 /* ============================================================
    SEKCIA: TRÉNINGOVÝ PLÁN
    ============================================================ */
+/* ---------- Ukážky cvikov ---------- */
+function exMedia(k) { return (k && D.exerciseMedia && D.exerciseMedia[k]) || null; }
+
+function exDemo(k, big) {
+  const m = exMedia(k); if (!m) return '';
+  if (m.type === 'breath') {
+    return `<div class="ex-demo breath-demo ${big ? 'big' : ''}" role="img" aria-label="${esc(m.alt || 'Dychové cvičenie')}">
+      <span class="breath-circle" aria-hidden="true"></span>
+      <span class="breath-caption">Nádych 4 s · výdych 6 s</span>
+    </div>`;
+  }
+  const f = m.frames || []; if (!f.length) return '';
+  return `<div class="ex-demo ${big ? 'big' : ''}">
+    <img class="ex-f0" src="${esc(f[0])}" alt="${esc(m.alt || 'Ukážka cviku')}" width="720" height="480">
+    ${f[1] ? `<img class="ex-f1" src="${esc(f[1])}" alt="" aria-hidden="true" width="720" height="480">` : ''}
+    <span class="ex-demo-badge" aria-hidden="true">${icon('play', 'ic-xs')} ukážka</span>
+  </div>`;
+}
+
+function exThumbHTML(ex) {
+  const m = exMedia(ex.k);
+  if (m && m.type === 'breath') return `<span class="ex-thumb ex-thumb-breath" aria-hidden="true">🌬️</span>`;
+  const f = (m && m.frames) || [];
+  if (!f.length) return `<span class="ex-thumb" aria-hidden="true">${icon('spark', 'ic-sm')}</span>`;
+  return `<img src="${esc(f[0])}" alt="" width="72" height="48">`;
+}
+
+function exerciseModal(k, wid) {
+  const occ = [];
+  Object.keys(D.planWorkouts || {}).forEach(wk => {
+    const w = D.planWorkouts[wk];
+    (w.exercises || []).forEach(ex => { if (ex.k === k) occ.push({ wk, w, ex }); });
+  });
+  if (!occ.length) return;
+  const main = occ.find(o => o.wk === wid) || occ[0];
+  const m = exMedia(k) || {};
+  const names = [...new Set(occ.map(o => o.w.name))];
+  openModal(`<div class="modal-head"><p class="eyebrow" style="margin:0">Ukážka cviku</p><button type="button" class="icon-btn" data-act="modal-close" aria-label="Zavrieť">${icon('x')}</button></div>
+    ${exDemo(k, true)}
+    <div class="ex-modal-body">
+      <h3 class="h3">${esc(main.ex.name)}</h3>
+      <p class="meta"><span class="pill soft">${main.ex.sets} × ${esc(main.ex.reps)}</span>${m.credit ? `<span class="hint">${esc(m.credit)}</span>` : ''}</p>
+      <div class="easy-box"><span class="easy-label">Ľahšia verzia</span><p>${esc(main.ex.easy)}</p></div>
+      ${main.ex.tip ? `<p class="sess-tip">${esc(main.ex.tip)}</p>` : ''}
+      <p class="hint">Nájdeš v: ${esc(names.join(' · '))}</p>
+    </div>
+    <div class="modal-actions"><button type="button" class="btn primary" data-act="modal-close">Rozumiem</button></div>`);
+}
+
 function viewPlan() {
   const wk = weekKeys(todayKey());
   const todayIdx = ordDay(weekdayOf(todayKey()));
@@ -908,7 +957,11 @@ function viewPlan() {
   const selIsRest = selW.type === 'oddych';
   const canStart = selK <= todayKey();
   const exList = (selW.exercises || []).map((ex, i) => `<li class="ex-item">
-      <span class="ex-num" aria-hidden="true">${i + 1}</span>
+      <button type="button" class="ex-thumb-btn" data-act="ex-open" data-k="${esc(ex.k || '')}" data-w="${selWid}" aria-label="Ukážka cviku: ${esc(ex.name)}">
+        ${exThumbHTML(ex)}
+        <span class="ex-thumb-play" aria-hidden="true">${icon('play', 'ic-xs')}</span>
+        <span class="ex-num" aria-hidden="true">${i + 1}</span>
+      </button>
       <div class="ex-body">
         <div class="ex-top"><strong>${esc(ex.name)}</strong><span class="ex-sets">${ex.sets} × ${esc(ex.reps)}</span></div>
         <p class="ex-easy"><span>Ľahšie</span> ${esc(ex.easy)}</p>
@@ -932,7 +985,7 @@ function viewPlan() {
       <p class="meta">${pillType(selW.type)} ${selW.min ? `<span>⏱ ${selW.min} min</span>` : ''} <span>· ${esc(selW.place)}</span>${selW.optional ? '<span class="pill ghost-pill">voliteľné</span>' : ''}${selDone ? '<span class="pill done-pill">✓ hotovo</span>' : ''}</p>
       <p class="focus">${esc(selW.focus)}</p>
       <p class="detail-desc">${esc(selW.desc)}</p>
-      ${exList ? `<ol class="ex-list">${exList}</ol>` : ''}
+      ${exList ? `<p class="hint ex-hint">${icon('play', 'ic-xs')} Klikni na fotku cviku – ukážeme ti prvú a koncovú fázu.</p><ol class="ex-list">${exList}</ol>` : ''}
       ${selW.tips && selW.tips.length ? `<div class="tips-box"><h4 class="mini-title">Dobré vedieť</h4><ul>${selW.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${selIsRest ? '' : (canStart
         ? `<div class="detail-actions">
@@ -1002,14 +1055,20 @@ function mealJedla() {
 
   const mealCard = m => `<details class="meal-item">
       <summary>
+        ${m.img ? `<img class="meal-thumb" src="${esc(m.img)}" alt="" width="56" height="56">` : ''}
         <span class="meal-main"><strong>${esc(m.name)}</strong>
           <span class="meal-meta"><span>${fmtInt(m.kcal)} kcal</span><span>${fmtInt(m.protein)} g B</span><span>${m.min} min</span></span>
         </span>
         <span class="chev" aria-hidden="true">${icon('down', 'ic-sm')}</span>
       </summary>
       <div class="meal-body">
+        ${m.img ? `<img class="meal-photo" src="${esc(m.img)}" alt="Ilustračná fotka: ${esc(m.name)}">` : ''}
         <p>${esc(m.desc)}</p>
         <p class="meal-swap"><strong>Namiesto toho:</strong> ${esc(m.swap)}</p>
+        <div class="meal-actions">
+          <button type="button" class="btn soft small" data-act="meal-add" data-id="${esc(m.id)}">${icon('plus', 'ic-sm')} Pripísať do denníka</button>
+          <span class="hint">${fmtInt(m.kcal)} kcal · ${fmtInt(m.protein)} g B</span>
+        </div>
         <p class="hint">Orientačné hodnoty na porciu.</p>
       </div>
     </details>`;
@@ -1616,6 +1675,7 @@ function viewTrening() {
       <p class="eyebrow">Cvik ${sess.ei + 1} z ${total}</p>
       <h2 class="h2">${esc(ex.name)}</h2>
       <p class="meta"><span class="pill soft">${ex.sets} ${skPlural(ex.sets, 'séria', 'série', 'sérií')}</span><span class="pill soft">${esc(ex.reps)}</span></p>
+      ${exDemo(ex.k, true)}
       <div class="easy-box"><span class="easy-label">Ľahšia verzia</span><p>${esc(ex.easy)}</p></div>
       ${ex.tip ? `<p class="sess-tip">${esc(ex.tip)}</p>` : ''}
       <div class="set-grid">${setBtns}</div>
@@ -1961,6 +2021,15 @@ function onClick(e) {
     case 'shop-reset': P.shopping.checked = {}; save(); render(); toast('Zoznam vyčistený'); break;
     case 'shop-copy': shopCopy(); break;
     case 'diary-clear': { const d = day(k, true); d.kcal = null; d.protein = null; save(); render(); break; }
+    case 'meal-add': {
+      const m = (D.meals || []).find(x => x.id === el.dataset.id); if (!m) break;
+      const dd = day(todayKey(), true);
+      dd.kcal = (num(dd.kcal) || 0) + m.kcal;
+      dd.protein = (num(dd.protein) || 0) + m.protein;
+      save();
+      toast(`Pripísané do denníka: ${m.kcal} kcal · ${m.protein} g B 🩷`);
+      break;
+    }
     case 'measure-pick': ui.measure = el.dataset.m; render(); break;
     case 'bench-pick': ui.bench = el.dataset.b; render(); break;
     case 'weight-del': {
@@ -2057,6 +2126,7 @@ function onClick(e) {
       });
       break;
     }
+    case 'ex-open': exerciseModal(el.dataset.k, el.dataset.w); break;
     case 'motiv-open': motivModal(Number(el.dataset.i) || 0); break;
     case 'motiv-step': motivModal(Number(el.dataset.i) || 0); break;
     case 'motiv-next': ui.motivShift = (ui.motivShift || 0) + 1; render(); break;

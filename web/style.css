@@ -406,6 +406,25 @@ img { max-width: 100%; }
 .ex-easy { font-size: 12.5px; color: var(--ink-2); margin-top: 5px; line-height: 1.45; }
 .ex-easy span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
 .ex-tip { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.ex-hint { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; }
+.ex-thumb-btn { position: relative; flex: 0 0 72px; width: 72px; height: 48px; padding: 0; border: none; background: var(--card); border-radius: 12px; overflow: hidden; cursor: pointer; align-self: flex-start; box-shadow: var(--shadow-sm); }
+.ex-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex-thumb-btn .ex-thumb { width: 100%; height: 100%; display: grid; place-items: center; font-size: 22px; background: var(--lav-soft); }
+.ex-thumb-play { position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 249, 243, .92); color: var(--accent-ink); display: grid; place-items: center; }
+.ex-thumb-play .ic { width: 10px; height: 10px; }
+.ex-thumb-btn .ex-num { position: absolute; left: 4px; top: 4px; width: auto; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: rgba(62, 47, 51, .72); color: #FFF8F0; font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+.ex-demo { position: relative; aspect-ratio: 3 / 2; border-radius: 18px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); width: 100%; }
+.ex-demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex-demo .ex-f1 { opacity: 0; animation: exSwap 1.9s infinite; }
+@keyframes exSwap { 0%, 49.99% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.ex-demo-badge { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); background: rgba(255, 249, 243, .92); padding: 5px 9px; border-radius: 99px; border: 1px solid var(--line); }
+.breath-demo { display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, var(--lav-soft), var(--rose-soft) 70%, var(--bg)); }
+.breath-circle { width: 34%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .55); border: 2px solid rgba(172, 88, 114, .35); box-shadow: 0 0 0 16px rgba(255, 255, 255, .25); animation: breath 10s ease-in-out infinite; }
+@keyframes breath { 0%, 100% { transform: scale(.62); } 40% { transform: scale(1); } 60% { transform: scale(1); } }
+.breath-caption { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); background: rgba(255, 249, 243, .85); padding: 5px 10px; border-radius: 99px; white-space: nowrap; }
+.ex-modal-body { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.ex-modal-body .h3 { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .ex-demo .ex-f1 { animation: none; opacity: 0; } .breath-circle { animation: none; transform: scale(.85); } }
 .tips-box { margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: var(--lav-soft); }
 .tips-box ul { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 0; list-style: none; }
 .tips-box li { font-size: 13px; color: var(--ink-2); padding-left: 14px; position: relative; line-height: 1.5; }
@@ -445,6 +464,11 @@ img { max-width: 100%; }
 .meal-body p { font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
 .meal-body .meal-swap { margin-top: 8px; background: var(--lav-soft); padding: 10px 12px; border-radius: 12px; }
 .meal-body .hint { margin-top: 8px; }
+.meal-thumb { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 14px; object-fit: cover; display: block; background: var(--bg); box-shadow: var(--shadow-sm); }
+.meal-item summary .meal-main { flex: 1; }
+.meal-photo { width: 100%; height: clamp(190px, 24vw, 300px); object-fit: cover; border-radius: 14px; display: block; margin-bottom: 10px; }
+.meal-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.meal-actions .hint { margin: 0; }
 
 .shop-group { display: flex; flex-direction: column; gap: 4px; }
 .shop-list { display: flex; flex-direction: column; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 6px; box-shadow: var(--shadow-sm); }

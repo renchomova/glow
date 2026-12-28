@@ -12,8 +12,8 @@ Všetko po slovensky, mobile-first, funguje offline a dá sa nainštalovať na p
 | Sekcia | Obsah |
 |---|---|
 | **Dnes** | tréning dňa (spustiť / označiť hotovo), pitný režim (klikacie kvapky), kroky, spánok, nálada, denný checklist prepojený s návykmi, motivačná veta dňa a denná motivačná kartička (9 plagátov, „Ďalšia“ + zväčšenie). Pred štartom (do 31. 12. 2026) beží prípravný režim s vstupnou váhou, mierami, fotkou a nákupom. |
-| **Plán** | týždenný kalendár (2× sila s trénerom, pilates, 2× chôdza/pás, strečing, oddych), detail dňa so sériami, opakovaniami, ľahšou verziou a tipom; režim tréningu krok za krokom s odpočinkovým časovačom (60 s, +15 s, preskočiť). |
-| **Jedlo** | denné ciele kcal / bielkoviny / voda, 23 jednoduchých jedál s kcal a bielkovinami + zámeny, sprievodca krabičkovou stravou, nákupný zoznam (52 položiek v 6 kategóriách, vlastné položky, kopírovanie), denník kcal/bielkovín a história 7 dní. |
+| **Plán** | týždenný kalendár (2× sila s trénerom, pilates, 2× chôdza/pás, strečing, oddych), detail dňa so sériami, opakovaniami, ľahšou verziou a tipom; **ukážky cvikov** (2-fázová animácia prvej a koncovej polohy + vlastné ilustrácie + dýchací kruh) pri každom cviku v zozname aj v režime tréningu; režim tréningu krok za krokom s odpočinkovým časovačom (60 s, +15 s, preskočiť). |
+| **Jedlo** | denné ciele kcal / bielkoviny / voda, 23 jednoduchých jedál s fotkou, kcal a bielkovinami + zámeny, tlačidlo **Pripísať do denníka**, sprievodca krabičkovou stravou, nákupný zoznam (52 položiek v 6 kategóriách, vlastné položky, kopírovanie), denník kcal/bielkovín a história 7 dní. |
 | **Pokrok** | váha (voliteľná; 7-dňový priemer, graf, cieľová čiara, míľniky −2,5 a −5 kg), miery (pás, boky, stehno, paža, hrudník) s grafmi, fotky (kompresia, galéria, pred/po porovnanie), sila a kondícia (4 testy s rekordmi a grafom), víťazstvá, ktoré váha neukáže. |
 | **Návyky** | 5 prednastavených návykov s týždenným cieľom + vlastné; siete dní v aktuálnom týždni, séria v celých týždňoch, rekord; malé odmeny za aktívne týždne (2/4/8/12/16/24), vlastné odmeny. |
 | **Vision board** | ciele s „prečo“ a dátumom, moje pravidlá, motivačná galéria 9 plagátov s lightboxom, nástenná koláž vlastných obrázkov, list pre budúcu seba. |
@@ -31,16 +31,21 @@ Všetko po slovensky, mobile-first, funguje offline a dá sa nainštalovať na p
 
 | Súbor | Počet | Čo obsahuje |
 |---|---|---|
-| `web/data-plan.js` | 7 tréningov / 36 cvikov | `planTypes`, `planWorkouts` (sila A/B, pilates, pás, chôdza vonku, strečing, oddych), `scheduleSlots`, `defaultGymDays` |
-| `web/data-meals.js` | 23 jedál, 52 položiek nákupu, 6 rád | `meals`, `mealCats`, `mealFilters`, `boxGuide`, `shoppingCats`, `shopping` |
+| `web/data-plan.js` | 7 tréningov / 36 cvikov (30 rôznych) | `planTypes`, `planWorkouts` (sila A/B, pilates, pás, chôdza vonku, strečing, oddych), `scheduleSlots`, `defaultGymDays`; každý cvik má `k` (kľúč ukážky) |
+| `web/data-exercise-media.js` | 30 ukážok (25× 2 fázy, 3× vlastné SVG, 1 dýchacia animácia, 1 fotka) | `exerciseMedia` – `frames`/`type: 'breath'`, `alt`, `credit` (obrázky v `web/cviky/`) |
+| `web/data-meals.js` | 23 jedál s fotkou, 52 položiek nákupu, 6 rád | `meals` (s `img` v `web/jedlo/`), `mealCats`, `mealFilters`, `boxGuide`, `shoppingCats`, `shopping` |
 | `web/data-vision.js` | 5 cieľov, 6 pravidiel | predvolený vision board |
 | `web/data-quotes.js` | 24 viet | motivačné vety dňa |
 | `web/data-motiv.js` | 9 plagátov | `motiv` – denná kartička, galéria a lightbox (obrázky v `web/motiv/`) |
 
 ### Formáty a ako pridať obsah
 
-- **Cvik** v `planWorkouts[wid].exercises`: `{ name, sets, reps, easy, tip }` — `sets` je počet sérií (číslo ≥ 1), `reps` text („10“, „20–30 s“, „8 na nohu“), `easy` ľahšia verzia, `tip` technická poznámka. Každý tréning má `type` (kľúč z `planTypes`), `name`, `min`, `place`, `focus`, `desc`, `exercises`, `tips`; `optional: true` znamená voliteľný (nepočíta sa do týždenného súhrnu).
-- **Jedlo**: `{ id, cat, name, kcal, protein, min, tags, desc, swap }`; `cat` je `ranajky|obed|vecera|snack`. kcal a bielkoviny sú orientačné na porciu.
+- **Cvik** v `planWorkouts[wid].exercises`: `{ k, name, sets, reps, easy, tip }` — `k` je kľúč ukážky z `data-exercise-media.js` (rovnaký cvik vo viacerých tréningoch = rovnaké `k`), `sets` počet sérií (≥ 1), `reps` text („10“, „20–30 s“, „8 na nohu“), `easy` ľahšia verzia, `tip` technická poznámka. Každý tréning má `type` (kľúč z `planTypes`), `name`, `min`, `place`, `focus`, `desc`, `exercises`, `tips`; `optional: true` znamená voliteľný (nepočíta sa do týždenného súhrnu).
+- **Ukážka cviku** v `exerciseMedia[k]`:
+  - fotky: `{ frames: ['cviky/xxx-1.jpg', 'cviky/xxx-2.jpg'], alt, credit }` — prvá a koncová fáza, 3:2 (720×480), v appke sa striedajú (efekt GIF); stačí aj jedna fáza (`frames: ['...jpg']`).
+  - dýchanie: `{ type: 'breath', alt, credit }` — vykreslí animovaný kruh (nádych/výdych), žiadny obrázok netreba.
+  - nový cvik: nahraj fázy do `web/cviky/`, pridaj záznam do `data-exercise-media.js`, súbory do `ASSETS` a bumpni `CACHE`.
+- **Jedlo**: `{ id, img, cat, name, kcal, protein, min, tags, desc, swap }`; `img` je cesta k fotke (4:3, 800×600, `web/jedlo/<id>.jpg`), `cat` je `ranajky|obed|vecera|snack`. kcal a bielkoviny sú orientačné na porciu. Fotka sa ukáže ako náhľad v riadku a väčšia po rozkliknutí; tlačidlo „Pripísať do denníka“ pripočíta kcal a bielkoviny k dnešnému dňu.
 - **Nákup**: `{ id, cat, name }`; `cat` je `zelenina|bielkoviny|sacharidy|mliecne|tuky|ostatne`.
 - **Cieľ / pravidlo / veta**: jednoduché stringy; ciele `{ title, why, date }`.
 - **Motivačný plagát** v `motiv`: `{ id, src, title, sub, alt }` — `src` je relatívna cesta k obrázku 4:5 (800×1000, JPEG); `alt` je slovný popis pre čítačky. Pridanie: nahraj obrázok do `web/motiv/`, pridaj záznam do `data-motiv.js` a súbor do `ASSETS` v `sw.js`. Denná kartička vyberá plagát podľa dátumu (`deň + 3`) a „Ďalšia“ ho posúva; galéria je vo Vision boarde.
@@ -67,11 +72,14 @@ glow/
     ├── fonts.css + fonts/      # lokálne fonty Fraunces + DM Sans (OFL)
     ├── app.js                  # stav, výpočty, grafy, views, session, export/import
     ├── data-plan.js
+    ├── data-exercise-media.js
     ├── data-meals.js
     ├── data-vision.js
     ├── data-quotes.js
     ├── data-motiv.js
     ├── motiv/                  # 9 motivačných plagátov (800×1000 JPEG)
+    ├── cviky/                  # ukážky cvikov: 50 fáz (720×480 JPEG), 6 SVG ilustrácií, chôdza vonku
+    ├── jedlo/                  # 23 fotiek jedál (800×600 JPEG)
     ├── sw.js                   # service worker (glow-vN, network-first + offline fallback)
     ├── manifest.webmanifest
     ├── icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
@@ -115,7 +123,9 @@ Stavy: **pred štartom** (dnešný dátum < `startDate`, napr. 28.–31. 12. 202
 - **Prvý štart:** privítanie (meno, Preskočiť), uloženie `flags.welcomed`; prípravný režim Dnes so 4 krokmi a odkazmi na Váhu, Miery, Fotky, Nákup.
 - **Dnes:** klikacie kvapky (pridávanie/odpočítanie, auto-checklist „Voda“ pri dosiahnutí cieľa), kroky a spánok (uloženie po `change`, auto „Spánok“), nálada (toggle), checklist (prepojený s Návykmi), iná veta.
 - **Plán:** výber dňa, dnešok zvýraznený, budúce dni bez „Spustiť“; zmena dní trénera v nastaveniach preusporiada týždeň (Sila A/B, Pás, Pilates, Strečing, Chôdza, Oddych); „Označiť hotovo“ + „Zrušiť hotovo“; spustenie tréningu → `body.in-session` skryje tabbar aj sidebar, série, odpočítavanie (`+15 s`, `Preskočiť`), `Ďalší cvik`, dokončenie → Hotovo + konfety + zápis `days[k].done` a návyku „Pohyb“; ukončenie tréningu s potvrdením nezapíše nič.
-- **Jedlo:** ciele + „Prečo tieto čísla?“; filtre (Všetky/Raňajky/Obed/Večera/Snack/Rýchle do 15 min), rozkliknutie jedla; nákup (odškrtnutie, vlastná položka, mazanie, kopírovanie, vyčistenie); denník (uloženie kcal/bielkovín, 7-dňová tabuľka, vymazanie dneška).
+- **Plán – ukážky:** dlaždice dní, výber dňa, každý cvik má náhľad (foto/ilustrácia/dýchací emoji) + číslo; klik na náhľad otvorí modal „Ukážka cviku“ (2 fázy cviku, názov, série × opakovania, ľahšia verzia, tip, kde všade cvik je, kredit); animácia `.ex-f1` beží (prefers-reduced-motion ju vypne). V pilates sú vlastné SVG (školka, bird-dog, side-lying leg lift) a dýchací kruh; pri chôdzi je foto.
+- **Tréning (session):** ukážka aktuálneho cviku je priamo v karte (2 fázy), série, odpočítavanie `+15 s`/`Preskočiť`, `Ďalší cvik`, dokončenie → Hotovo + konfety + zápis `days[k].done` a návyku „Pohyb“; ukončenie tréningu vráti na Plán bez zápisu.
+- **Jedlo:** ciele + „Prečo tieto čísla?“; 23 riadkov s náhľadom (všetky `img` sa načítajú), filtre (Všetky/Raňajky/Obed/Večera/Snack/Rýchle do 15 min), rozkliknutie jedla → veľká fotka, popis, zámena, tlačidlo **Pripísať do denníka** (pripočíta kcal/bielkoviny k dnešku, toast; v Denníku sa hodnoty zobrazia a prežijú reload); nákup (odškrtnutie, vlastná položka, mazanie, kopírovanie, vyčistenie); denník (uloženie kcal/bielkovín, 7-dňová tabuľka, vymazanie dneška).
 - **Pokrok – Váha:** zápis, 7-dňový priemer, graf (body + čiara + cieľ), história, mazanie; míľniky −2,5 a −5 kg (konfety, odznak); vypnutie váhy v nastaveniach skryje tab Váha a prepne na Miery.
 - **Pokrok – Miery:** 5 kariet s rozdielom od štartu, prepínanie miery v grafe, história, mazanie, prázdne stavy.
 - **Pokrok – Fotky:** nahratie viacerých fotiek (kompresia do JPEG, IndexedDB), galéria, popis, zobrazenie, mazanie, porovnanie Pred/po (vyčistenie pri zmazaní fotky), prázdny stav.
@@ -124,17 +134,21 @@ Stavy: **pred štartom** (dnešný dátum < `startDate`, napr. 28.–31. 12. 202
 - **Vision board:** pridať/upraviť/zmazať cieľ, upraviť pravidlá (po riadkoch), uložiť list, nahrať/zmazať obrázok, popis; motivačná galéria (9 dlaždíc, klik → lightbox, šípky v lightboxe).
 - **Záloha:** export JSON (obsahuje `data` aj `photos` data URL), CSV (BOM, `;`), import (potvrdenie, obnoví dáta aj fotky), neplatný súbor → toast bez zmeny, reset všetkých dát (localStorage + IndexedDB), banner a bodka zálohy po 14 dňoch.
 - **Motivácia:** Dnes – denná kartička („Ďalšia“ zmení plagát, „Zobraziť“ otvorí lightbox; `←`/`→` v modáli prepínajú, `Esc` zavrie). Vision board – 9 dlaždíc v galérii, klik otvorí správny index, lightbox sa dá prepínať dopredu/dozadu; všetko aj offline.
-- **Offline/PWA:** `caches.keys()` obsahuje aktuálny `CACHE`, počet requestov = `ASSETS.length` (32 položiek vrátane `./`), reload bez siete vykreslí appku vrátane fontov a motivačných plagátov; `manifest.webmanifest` a ikony 192/512/maskable + `apple-touch-icon` sedia.
+- **Offline/PWA:** `caches.keys()` obsahuje aktuálny `CACHE`, počet requestov = `ASSETS.length` (113 položiek vrátane `./`), reload bez siete vykreslí appku vrátane fontov, motivačných plagátov, ukážok cvikov aj fotiek jedál; `manifest.webmanifest` a ikony 192/512/maskable + `apple-touch-icon` sedia.
 - **Vzhľad:** 390×844 aj 1280×900 bez horizontálneho scrollu, tabbar na mobile (5 položiek, skrytý počas tréningu), sidebar na desktope, čitateľný kontrast v dark mode, `prefers-reduced-motion` vypne animácie/konfety.
 
 ## Známe obmedzenia
 
 - Žiadna synchronizácia medzi zariadeniami (zámerne – bez účtu a bez platených služieb); používaj zálohu.
 - Fotky sú komprimované na max. 1200 px (JPEG ~78 %), takže export so zálohou môže mať niekoľko MB.
+- Ukážky cvikov sú **2-fázové animácie** (prvá a koncová poloha) a vlastné ilustrácie, nie videá s trénerom – zámerne, aby appka zostala malá a plne offline (všetky médiá dokopy ~7 MB).
+- Cvikové fotky sú ilustračné (rovnaký štýl fotiek z databázy Free Exercise DB), nie fotky konkrétnej trénerky ani presný outfit; technika je popísaná v tipe a ľahšia verzia je pri každom cviku.
 - Glow nie je medicínska pomôcka; pri zdravotných ťažkostiach sa poraď s lekárom alebo výživovým poradcom.
 
 ## Licencie
 
 - Fonty: Fraunces a DM Sans sú pod SIL Open Font License (texty v `web/fonts/OFL-*.txt`).
 - Fotky v motivačných plagátoch (`web/motiv/`): Pexels, licencia Pexels (bezplatné použitie, bez povinnej atribúcie). Zdrojové fotky boli upravené do plagátov s textami Glow. Pexels ID: 6453423 (naťahovanie), 14623619 (posilňovňa), 6303519 (voda s citrónom), 7992685 (jogurt s ovocím), 6209916 (jesenná prechádzka), 39229571 (káva a deka), 7992681 (zápisník a káva) — `https://www.pexels.com/photo/<ID>/`.
+- Fotky jedál (`web/jedlo/`, 23 súborov) a fotka chôdze vonku (`web/cviky/walk-outdoor.jpg`): Pexels, licencia Pexels, upravené orezaním a resize. Pexels ID: 4382900, 29516115, 29893443, 15973222, 7752366, 4725660, 36982101, 31010018, 36430172, 34714656, 6544376, 12464909, 6546548, 19318466, 28584242, 38551536, 10756661, 40135526, 36972553, 12181303, 35440206, 15794018, 4198048, 6209916.
+- Ukážky cvikov (`web/cviky/*.jpg`): dataset **Free Exercise DB** – https://github.com/yuhonas/free-exercise-db (dáta pod Unlicense; README databázy upozorňuje, že obrázky pochádzajú z upstream projektu wrkout/exercises.json a nemusia byť verejnou doménou). V Glow sú použité ako ilustračné ukážky pre osobný, nekomerčný denník; **pri komerčnom použití ich nahraď** vlastnými alebo licencovanými fotkami (stačí prepísať súbory v `web/cviky/`). Vlastné SVG ilustrácie (školka, side-lying leg lift, bird-dog) a dýchacia animácia: Glow (© renchomova).
 - Kód a obsah: © renchomova.
