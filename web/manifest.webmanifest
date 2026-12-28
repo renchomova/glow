@@ -1,0 +1,24 @@
+{
+  "name": "Glow – môj wellness plán",
+  "short_name": "Glow",
+  "description": "Osobný wellness a fitness denník: tréning, jedlo, pokrok, návyky a vision board. Dáta zostávajú len u teba.",
+  "lang": "sk",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF8F3",
+  "theme_color": "#E39AAD",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Dnes", "short_name": "Dnes", "url": "./#/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tréningový plán", "short_name": "Plán", "url": "./#/plan", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Jedlo", "short_name": "Jedlo", "url": "./#/jedlo", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pokrok", "short_name": "Pokrok", "url": "./#/pokrok", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
