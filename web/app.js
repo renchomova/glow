@@ -1055,21 +1055,23 @@ function mealJedla() {
 
   const mealCard = m => `<details class="meal-item">
       <summary>
-        ${m.img ? `<img class="meal-thumb" src="${esc(m.img)}" alt="" width="56" height="56">` : ''}
+        ${m.img ? `<img class="meal-thumb" src="${esc(m.thumb || m.img)}" alt="" width="78" height="58">` : ''}
         <span class="meal-main"><strong>${esc(m.name)}</strong>
           <span class="meal-meta"><span>${fmtInt(m.kcal)} kcal</span><span>${fmtInt(m.protein)} g B</span><span>${m.min} min</span></span>
         </span>
         <span class="chev" aria-hidden="true">${icon('down', 'ic-sm')}</span>
       </summary>
       <div class="meal-body">
-        ${m.img ? `<img class="meal-photo" src="${esc(m.img)}" alt="Ilustračná fotka: ${esc(m.name)}">` : ''}
-        <p>${esc(m.desc)}</p>
-        <p class="meal-swap"><strong>Namiesto toho:</strong> ${esc(m.swap)}</p>
-        <div class="meal-actions">
-          <button type="button" class="btn soft small" data-act="meal-add" data-id="${esc(m.id)}">${icon('plus', 'ic-sm')} Pripísať do denníka</button>
-          <span class="hint">${fmtInt(m.kcal)} kcal · ${fmtInt(m.protein)} g B</span>
+        ${m.img ? `<figure class="meal-hero"><img class="meal-photo" src="${esc(m.img)}" alt="Ilustračná fotka: ${esc(m.name)}" width="800" height="600"></figure>` : ''}
+        <div class="meal-copy">
+          <p>${esc(m.desc)}</p>
+          <p class="meal-swap"><strong>Namiesto toho:</strong> ${esc(m.swap)}</p>
+          <div class="meal-actions">
+            <button type="button" class="btn soft small" data-act="meal-add" data-id="${esc(m.id)}">${icon('plus', 'ic-sm')} Pripísať do denníka</button>
+            <span class="hint">${fmtInt(m.kcal)} kcal · ${fmtInt(m.protein)} g B</span>
+          </div>
+          <p class="hint">Fotka je ilustračná · orientačné hodnoty na porciu.</p>
         </div>
-        <p class="hint">Orientačné hodnoty na porciu.</p>
       </div>
     </details>`;
 

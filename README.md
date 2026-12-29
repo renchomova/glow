@@ -45,7 +45,7 @@ Všetko po slovensky, mobile-first, funguje offline a dá sa nainštalovať na p
   - fotky: `{ frames: ['cviky/xxx-1.jpg', 'cviky/xxx-2.jpg'], alt, credit }` — prvá a koncová fáza, 3:2 (720×480), v appke sa striedajú (efekt GIF); stačí aj jedna fáza (`frames: ['...jpg']`).
   - dýchanie: `{ type: 'breath', alt, credit }` — vykreslí animovaný kruh (nádych/výdych), žiadny obrázok netreba.
   - nový cvik: nahraj fázy do `web/cviky/`, pridaj záznam do `data-exercise-media.js`, súbory do `ASSETS` a bumpni `CACHE`.
-- **Jedlo**: `{ id, img, cat, name, kcal, protein, min, tags, desc, swap }`; `img` je cesta k fotke (4:3, 800×600, `web/jedlo/<id>.jpg`), `cat` je `ranajky|obed|vecera|snack`. kcal a bielkoviny sú orientačné na porciu. Fotka sa ukáže ako náhľad v riadku a väčšia po rozkliknutí; tlačidlo „Pripísať do denníka“ pripočíta kcal a bielkoviny k dnešnému dňu.
+- **Jedlo**: `{ id, img, thumb, cat, name, kcal, protein, min, tags, desc, swap }`; `img` je cesta k fotke (4:3, 800×600, `web/jedlo/<id>.jpg`), `thumb` malý náhľad (4:3, 240×180, `web/jedlo/t-<id>.jpg`) do zoznamu, `cat` je `ranajky|obed|vecera|snack`. kcal a bielkoviny sú orientačné na porciu. Náhľad je v riadku, po rozkliknutí sa fotka zobrazí v rámiku 4:3 (na mobile nad textom, na desktope 320 px vedľa textu); tlačidlo „Pripísať do denníka“ pripočíta kcal a bielkoviny k dnešnému dňu.
 - **Nákup**: `{ id, cat, name }`; `cat` je `zelenina|bielkoviny|sacharidy|mliecne|tuky|ostatne`.
 - **Cieľ / pravidlo / veta**: jednoduché stringy; ciele `{ title, why, date }`.
 - **Motivačný plagát** v `motiv`: `{ id, src, title, sub, alt }` — `src` je relatívna cesta k obrázku 4:5 (800×1000, JPEG); `alt` je slovný popis pre čítačky. Pridanie: nahraj obrázok do `web/motiv/`, pridaj záznam do `data-motiv.js` a súbor do `ASSETS` v `sw.js`. Denná kartička vyberá plagát podľa dátumu (`deň + 3`) a „Ďalšia“ ho posúva; galéria je vo Vision boarde.
@@ -79,7 +79,7 @@ glow/
     ├── data-motiv.js
     ├── motiv/                  # 9 motivačných plagátov (800×1000 JPEG)
     ├── cviky/                  # ukážky cvikov: 50 fáz (720×480 JPEG), 6 SVG ilustrácií, chôdza vonku
-    ├── jedlo/                  # 23 fotiek jedál (800×600 JPEG)
+    ├── jedlo/                  # 23 fotiek jedál (800×600 JPEG) + 23 náhľadov t-*.jpg (240×180)
     ├── sw.js                   # service worker (glow-vN, network-first + offline fallback)
     ├── manifest.webmanifest
     ├── icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
@@ -125,7 +125,7 @@ Stavy: **pred štartom** (dnešný dátum < `startDate`, napr. 28.–31. 12. 202
 - **Plán:** výber dňa, dnešok zvýraznený, budúce dni bez „Spustiť“; zmena dní trénera v nastaveniach preusporiada týždeň (Sila A/B, Pás, Pilates, Strečing, Chôdza, Oddych); „Označiť hotovo“ + „Zrušiť hotovo“; spustenie tréningu → `body.in-session` skryje tabbar aj sidebar, série, odpočítavanie (`+15 s`, `Preskočiť`), `Ďalší cvik`, dokončenie → Hotovo + konfety + zápis `days[k].done` a návyku „Pohyb“; ukončenie tréningu s potvrdením nezapíše nič.
 - **Plán – ukážky:** dlaždice dní, výber dňa, každý cvik má náhľad (foto/ilustrácia/dýchací emoji) + číslo; klik na náhľad otvorí modal „Ukážka cviku“ (2 fázy cviku, názov, série × opakovania, ľahšia verzia, tip, kde všade cvik je, kredit); animácia `.ex-f1` beží (prefers-reduced-motion ju vypne). V pilates sú vlastné SVG (školka, bird-dog, side-lying leg lift) a dýchací kruh; pri chôdzi je foto.
 - **Tréning (session):** ukážka aktuálneho cviku je priamo v karte (2 fázy), série, odpočítavanie `+15 s`/`Preskočiť`, `Ďalší cvik`, dokončenie → Hotovo + konfety + zápis `days[k].done` a návyku „Pohyb“; ukončenie tréningu vráti na Plán bez zápisu.
-- **Jedlo:** ciele + „Prečo tieto čísla?“; 23 riadkov s náhľadom (všetky `img` sa načítajú), filtre (Všetky/Raňajky/Obed/Večera/Snack/Rýchle do 15 min), rozkliknutie jedla → veľká fotka, popis, zámena, tlačidlo **Pripísať do denníka** (pripočíta kcal/bielkoviny k dnešku, toast; v Denníku sa hodnoty zobrazia a prežijú reload); nákup (odškrtnutie, vlastná položka, mazanie, kopírovanie, vyčistenie); denník (uloženie kcal/bielkovín, 7-dňová tabuľka, vymazanie dneška).
+- **Jedlo:** ciele + „Prečo tieto čísla?“; 23 riadkov s malým náhľadom 4:3 (`t-*.jpg`, všetky sa načítajú), filtre (Všetky/Raňajky/Obed/Večera/Snack/Rýchle do 15 min), rozkliknutie jedla → rámik s fotkou 4:3 (mobil na šírku karty, desktop 320 px vľavo) + text vpravo (popis, zámena, tlačidlo **Pripísať do denníka**, ktoré pripočíta kcal/bielkoviny k dnešku, toast; v Denníku hodnoty prežijú reload), nákup (odškrtnutie, vlastná položka, mazanie, kopírovanie, vyčistenie); denník (uloženie kcal/bielkovín, 7-dňová tabuľka, vymazanie dneška).
 - **Pokrok – Váha:** zápis, 7-dňový priemer, graf (body + čiara + cieľ), história, mazanie; míľniky −2,5 a −5 kg (konfety, odznak); vypnutie váhy v nastaveniach skryje tab Váha a prepne na Miery.
 - **Pokrok – Miery:** 5 kariet s rozdielom od štartu, prepínanie miery v grafe, história, mazanie, prázdne stavy.
 - **Pokrok – Fotky:** nahratie viacerých fotiek (kompresia do JPEG, IndexedDB), galéria, popis, zobrazenie, mazanie, porovnanie Pred/po (vyčistenie pri zmazaní fotky), prázdny stav.
@@ -134,7 +134,7 @@ Stavy: **pred štartom** (dnešný dátum < `startDate`, napr. 28.–31. 12. 202
 - **Vision board:** pridať/upraviť/zmazať cieľ, upraviť pravidlá (po riadkoch), uložiť list, nahrať/zmazať obrázok, popis; motivačná galéria (9 dlaždíc, klik → lightbox, šípky v lightboxe).
 - **Záloha:** export JSON (obsahuje `data` aj `photos` data URL), CSV (BOM, `;`), import (potvrdenie, obnoví dáta aj fotky), neplatný súbor → toast bez zmeny, reset všetkých dát (localStorage + IndexedDB), banner a bodka zálohy po 14 dňoch.
 - **Motivácia:** Dnes – denná kartička („Ďalšia“ zmení plagát, „Zobraziť“ otvorí lightbox; `←`/`→` v modáli prepínajú, `Esc` zavrie). Vision board – 9 dlaždíc v galérii, klik otvorí správny index, lightbox sa dá prepínať dopredu/dozadu; všetko aj offline.
-- **Offline/PWA:** `caches.keys()` obsahuje aktuálny `CACHE`, počet requestov = `ASSETS.length` (113 položiek vrátane `./`), reload bez siete vykreslí appku vrátane fontov, motivačných plagátov, ukážok cvikov aj fotiek jedál; `manifest.webmanifest` a ikony 192/512/maskable + `apple-touch-icon` sedia.
+- **Offline/PWA:** `caches.keys()` obsahuje aktuálny `CACHE`, počet requestov = `ASSETS.length` (136 položiek vrátane `./`), reload bez siete vykreslí appku vrátane fontov, motivačných plagátov, ukážok cvikov aj fotiek jedál; `manifest.webmanifest` a ikony 192/512/maskable + `apple-touch-icon` sedia.
 - **Vzhľad:** 390×844 aj 1280×900 bez horizontálneho scrollu, tabbar na mobile (5 položiek, skrytý počas tréningu), sidebar na desktope, čitateľný kontrast v dark mode, `prefers-reduced-motion` vypne animácie/konfety.
 
 ## Známe obmedzenia

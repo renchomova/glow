@@ -2,7 +2,7 @@
 // Rules:
 //   - Bump CACHE on EVERY web change ('glow-vN').
 //   - List EVERY file the app needs offline in ASSETS.
-const CACHE = 'glow-v9';
+const CACHE = 'glow-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -54,6 +54,29 @@ const ASSETS = [
   './jedlo/s3.jpg',
   './jedlo/s4.jpg',
   './jedlo/s5.jpg',
+  './jedlo/t-b1.jpg',
+  './jedlo/t-b2.jpg',
+  './jedlo/t-b3.jpg',
+  './jedlo/t-b4.jpg',
+  './jedlo/t-b5.jpg',
+  './jedlo/t-b6.jpg',
+  './jedlo/t-m1.jpg',
+  './jedlo/t-m10.jpg',
+  './jedlo/t-m11.jpg',
+  './jedlo/t-m12.jpg',
+  './jedlo/t-m2.jpg',
+  './jedlo/t-m3.jpg',
+  './jedlo/t-m4.jpg',
+  './jedlo/t-m5.jpg',
+  './jedlo/t-m6.jpg',
+  './jedlo/t-m7.jpg',
+  './jedlo/t-m8.jpg',
+  './jedlo/t-m9.jpg',
+  './jedlo/t-s1.jpg',
+  './jedlo/t-s2.jpg',
+  './jedlo/t-s3.jpg',
+  './jedlo/t-s4.jpg',
+  './jedlo/t-s5.jpg',
   './cviky/abduct-1.jpg',
   './cviky/abduct-2.jpg',
   './cviky/bird-dog-1.svg',
